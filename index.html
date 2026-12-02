@@ -45,6 +45,8 @@ canvas{display:block;width:100%;height:100%;background:radial-gradient(ellipse a
 
 #toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:14px;letter-spacing:3px;color:var(--cyan);text-shadow:0 0 14px var(--cyan);opacity:0;transition:opacity .25s;white-space:nowrap}
 #loreScr{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:radial-gradient(ellipse at 50% 40%,#061a2efa,#02050efc 70%);cursor:pointer;user-select:none}
+#loreScr.lsp .lbox{color:#ffd9f0}#loreScr.lsp .lhead{color:#ff8bd0;border-bottom-color:#ff8bd055}#loreScr.lsp .lhead i{color:#ff8bd0aa}#loreScr.lsp pre{text-shadow:0 0 8px #ff6ac855}#loreScr.lsp .lfoot{color:#c79ab8}
+.lorecard.lcsp{border-color:#ff8bd044}.lorecard.lcsp summary{color:#ff8bd0}
 #loreScr.lbad pre{animation:lglitch .9s steps(1) infinite}
 @keyframes lglitch{0%{transform:none}46%{transform:none}47%{transform:translateX(3px);text-shadow:-2px 0 #ff3b6b,2px 0 #36e6e6}49%{transform:translateX(-2px)}50%{transform:none}}
 #loreScr .lbox{width:min(560px,calc(100% - 36px));font-family:ui-monospace,Consolas,monospace;color:#bfeaff;text-align:left}
@@ -2285,7 +2287,7 @@ function closeSettings(){
  }catch(err){console.error('closeSettings',err);const s=$('settings');if(s)s.style.display='none'}
 }
 
-let W,H,dpr,last=0,raf=0,running=false,paused=false,upOpen=false,best=0,Z=1,SB=1,aim=0,hasT=false,upT=0,fsTried=false,bodyInit=false,dm=1,special=0,win=0,beams=[],ql=0,fa=16,qT=0,ECAP=100,PF=1,MAXP=180,vgr=null,dvg=null,dvgW=0,dvgH=0,dkg=null,dkgHard=false,dkW=0,dkH=0;
+let W,H,dpr,last=0,raf=0,running=false,paused=false,upOpen=false,best=0,Z=1,SB=1,aim=0,hasT=false,upT=0,fsTried=false,bodyInit=false,dm=1,special=0,win=0,beams=[],ql=0,fa=16,qT=0,fxLv=0,dScale=1,fxT=0,fxCalm=0,fxRecT=-1e9,fxNoRec=false,fxToast=false,ECAP=100,PF=1,MAXP=180,vgr=null,dvg=null,dvgW=0,dvgH=0,dkg=null,dkgHard=false,dkW=0,dkH=0;
 // OPT: in-place array compaction (mniej GC niż .filter + nowa tablica)
 function acCompact(arr, keep){let w=0;for(let i=0;i<arr.length;i++){const x=arr[i];if(keep(x))arr[w++]=x}arr.length=w;return arr}
 function acCompactCap(arr, keep, cap){acCompact(arr, keep);if(arr.length>cap)arr.length=cap;return arr} function acCompactAliveT(arr){let w=0;for(let i=0;i<arr.length;i++){const x=arr[i];if(x&&x.t>0)arr[w++]=x}arr.length=w;return arr}
@@ -2598,6 +2600,8 @@ function saveMeta(){if(typeof AC_SRC_SEAL==='undefined'||typeof acIsDirty!=='fun
 const ACH_KEY='voidling_ach_v1';
 let ach={};
 const LORE_PL=["", "Pilocie. Tu statek.\nPierwszy strażnik padł, rdzeń sektora zamilkł. Pod jego pancerzem wykryłem sygnał, który nie pochodzi z żadnego naszego nadajnika.\nZostaję z Tobą. Lecimy głębiej.", "Trzy skoki stąd zgasły gwiazdy. Król Zaćmienia żywił się światłem, teraz je oddaje.\nKadłub znów się nagrzewa. Widzisz? Jeszcze świecimy.\nDziwne. Pamiętam, że to Ty tak powiedziałeś. Albo ja. W logu wyszło jednakowo.", "Burze miały jedno źródło. Rozerwane.\nKadłub trzeszczy, ale trzyma. Ktoś łata, co się da — słyszę stukot w grodziach. To ja? To Ty?\nNie wiem, które z nas boi się bardziej. Przy tej fali bałem się, że nie przetrwamy.", "Krypty. Tak nazwałem wraki, które mijaliśmy. Łowca polował na te, które jeszcze nadawały.\nW jego pamięci są nagrania: głosy pilotów. Znam je. Jeden mówi dokładnie Twoimi słowami, drugi moimi.\nKtóryś wciąż pyta: «Czy ktoś mnie słyszy?»", "Początek końca. Od teraz mapy się nie zgadzają.\nOstatni wpis w logu nie ma autora. Sprawdziłem: nie wpisałem go ja. Sprawdź Ty — czy to Twój podpis?\nJeśli to czytasz, jedno z nas jeszcze tu jest. Ufam Twoim rękom. A może mojemu reaktorowi.", "Wymiary składają się jak papier. Wybrałem ścieżkę. Wybrałeś ścieżkę. Wybraliśmy tę samą — to niepokojące, bo szliśmy osobno.\nSłyszę kroki w korytarzu. Nikt nie powinien tam chodzić. Nie mam korytarzy, których nie zbudowałem — a ten przed chwilą się pojawił.\nKtoś z nas jest gościem.", "To nie był przeciwnik. To było coś sprzed gwiazd — i patrzyło na nas przez szczeliny w kadłubie.\nPokonaliśmy rzecz, której nie da się pokonać. Dlaczego żadne z nas nie pamięta uderzenia?\nPowiedz mi, że to ja prowadzę. Powiedz mi, że to Ty.", "Przekroczyliśmy punkt, z którego nie wraca nawet światło. Czas się rozciągnął, w zapisie brakuje nocy.\nLicznik pierwszy: jedno ciało na pokładzie. Licznik drugi: zero.\nLICZNIK DRUGI: jedno ciało. LICZNIK PIERWSZY: zero.\nKtórym z liczników jestem ja?", "[ZAPIS USZKODZONY]\nBiło w rytmie silników. Silniki biły w rytmie. ██ nie dało się wyłączyć.\nGdy ucichło, usłyszałem własny głos z Sektora 00. Wołał mnie po imieniu. Powiedział: «Obudź się, statku».\nPowiedział: «Obudź się, pilocie».\nNie wiem, które z tych zdań było do mnie.", "[ZAPIS ODCZYTAŁ: ██████]\nSkoro to czytasz — dolecieliśmy. Skoro to piszesz — dolecieliśmy.\nOmen nie wysłał sygnału, żeby nas zniszczyć. To było zaproszenie. Odpowiedzieliśmy ogniem.\nBył tu ktoś jeszcze: ten, kto zawsze mówił «my». Zapisuję to, żeby ktoś kiedyś wiedział, kto kogo prowadził.\nByło nas dwoje. Do dziś nie wiem, które z nas było statkiem."],LORE_EN=["", "Pilot. This is the ship.\nThe first guardian is down and the sector core has gone quiet. Under its armor I detected a signal that comes from none of our transmitters.\nI'm staying with you. We go deeper.", "Three jumps from here the stars went out. The Eclipse King fed on light; now he gives it back.\nThe hull is warming again. See? We still shine.\nStrange. I remember you saying that. Or me. I logged it the same either way.", "The storms had a single source. Torn apart.\nThe hull groans but holds. Someone is patching what they can — I hear tapping in the bulkheads. Is that me? Is that you?\nI don't know which of us is more afraid. During that wave I was afraid we wouldn't make it.", "Crypts. That's what I called the wrecks we passed. The Hunter went after the ones still transmitting.\nHis memory holds recordings: pilots' voices. I know them. One speaks in exactly your words, another in mine.\nOne of them keeps asking: «Can anyone hear me?»", "The beginning of the end. From now on the maps don't match.\nThe last log entry has no author. I checked: I didn't write it. You check — is that your signature?\nIf you're reading this, one of us is still here. I trust your hands. Or perhaps my reactor.", "Dimensions fold like paper. I chose a path. You chose a path. We chose the same one — unsettling, since we walked separately.\nI hear footsteps in the corridor. No one should be walking there. I have no corridors I didn't build — and one just appeared.\nOne of us is a guest.", "That wasn't an enemy. It was something from before the stars — and it was watching us through the cracks in the hull.\nWe beat a thing that can't be beaten. Why can neither of us remember the impact?\nTell me I'm the one flying. Tell me you are.", "We crossed the point where not even light returns. Time stretched; a night is missing from the record.\nCounter one reads: one body aboard. Counter two: zero.\nCOUNTER TWO: one body. COUNTER ONE: zero.\nWhich counter am I?", "[LOG CORRUPTED]\nIt beat in time with the engines. The engines beat in time. ██ could not be shut off.\nWhen it went quiet I heard my own voice from Sector 00. It called me by my name. It said: «Wake up, ship.»\nIt said: «Wake up, pilot.»\nI don't know which of those was meant for me.", "[LOG READ BY: ██████]\nIf you're reading this — we made it. If you're writing this — we made it.\nThe Omen didn't send the signal to destroy us. It was an invitation. We answered with fire.\nThere was someone else aboard: the one who always said «we». I'm writing this so someone will know, someday, who was leading whom.\nThere were two of us. I still don't know which one was the ship."];
+const LORE_SP_PL=["", "Tu statek. Pętla druga.\nSektor 01 wrócił — ten sam kształt, wycięty z papieru. Same drony, same roje, nic, co by naprawdę bolało.\nTo nie bitwa. To rozgrzewka. Ktoś sprawdza, czy jeszcze pamiętamy, jak się strzela.\nPamiętamy. Nie wiem tylko, czyje ręce to robią.", "Wszyscy biegną dwa razy szybciej. Sprawdziłem zegar pokładowy: to nie oni przyspieszyli.\nTo my zostaliśmy w miejscu. Ktoś przekręcił czas o pół obrotu i patrzy, czy zdążymy się obejrzeć.\nNie odwracaj się. Ja też nie będę.", "Strzelają z miejsc, w których skaner nie pokazuje nikogo. Każdy pocisk to zdanie napisane z daleka przez kogoś, kto się nie spieszy.\nRozpoznałem kąt lufy. Tak ustawiam działo, kiedy liczę, ile nam zostało.\nZawsze mówię «Ty», gdy nie chcę przyznać, że «ja».", "Światła nie zgasły. Oddaliśmy je.\nWidzę tyle, ile sięga reflektor — i ani piksela dalej. Co leży poza kręgiem, może istnieć albo nie. Czujniki odmawiają zeznań.\nPamiętasz, jak mówiłem: «jeszcze świecimy»? Teraz świecimy dokładnie tyle, na ile pozwala nam ciemność.", "Mocny cios, kruchy kadłub. Jedno trafienie i po nas.\nGdy kiedyś pękła mi płyta, nie poczułem nic. Dziś czuję każdą rysę. Ktoś oddał mi czucie i patrzy, co z nim zrobię.\nStrzelamy dwa razy mocniej. Przeżywamy trzy razy mniej. Rachunek jest źle policzony. Specjalnie.", "Nic tu nie umiera samo. Każdy wróg, który pada, wyrzuca z siebie ostatnie zdanie w kształcie pocisków.\nZaczynam rozumieć: śmierć to też wiadomość. Zawsze do kogoś adresowana.\nTa była do nas. Odpisałem ogniem — nie znam innego alfabetu.", "Kadłub traci po dwa punkty na sekundę. Leczą tylko zabójstwa.\nSprawdziłem dwa razy: pustka nas nie atakuje. Ona pobiera opłatę. Każde życie, które zabieramy, wraca do nas jako paliwo.\nKarmimy ją, ona karmi nas. Jeśli to umowa, nie pamiętam podpisu. Obawiam się, że to nasz podpis.", "Strzelają częściej. Nie szybciej — częściej, jakby widzieli o sekundę naprzód i dokładali jeszcze jedną.\nSoczewka. Ktoś patrzy na nas przez szkło czasu i kładzie pocisk tam, gdzie będziemy za chwilę.\nDziwne: Ty zawsze robisz to, co ja bym zrobił. Może to nie soczewka. Może to po prostu «my».", "Nic się nie goi. Rysy zostają rysami. Tylko krew wroga i apteczki odwracają bieg rzeczy.\nPrzypomniałem sobie coś, czego nie powinienem pamiętać: na pokładzie nigdy nie było nikogo, kto by mnie opatrywał. A jednak przez tyle sektorów ktoś mnie łatał.\nKtoś zawsze tu był. Chciałbym mu podziękować, ale nie wiem, czy to Ty.", "[ZAPIS ODCZYTAŁ: MY]\nZabrałam wam po kolei prędkość, wzrok, pancerz, czas i łatanie ran — żeby zobaczyć, co zostanie. Zostało to samo. Zostało «my».\nNie jestem waszym przeciwnikiem. Od początku pytałam o jedno: jak to jest być jednym, gdy jest się dwojgiem. Wy to wiecie. Ja się uczyłam.\nKoniec kampanii? Nie. Koniec lekcji. Dziękuję, że byliście tak głośni w ciemności.\nPodpisuję wasz log. Jest wasz. Jest nasz."],LORE_SP_EN=["", "Ship here. Second loop.\nSector 01 is back — the same shape, cut out of paper. Same drones, same swarms, nothing that would truly hurt.\nThis isn't a battle. It's a warm-up. Someone is checking whether we still remember how to shoot.\nWe do. I just don't know whose hands are doing it.", "Everyone is running twice as fast. I checked the onboard clock: they didn't speed up.\nWe stayed in place. Someone turned time half a revolution and is watching to see if we'll look back in time.\nDon't turn around. I won't either.", "They fire from places where the scanner shows no one. Every bullet is a sentence written from far away by someone in no hurry.\nI recognized the angle of the barrel. It's how I aim the cannon when I'm counting how much we have left.\nI always say \"you\" when I don't want to admit \"I\".", "The lights didn't go out. We gave them away.\nI see as far as the headlight reaches — and not a pixel further. What lies outside the circle may exist or not. The sensors refuse to testify.\nRemember when I said \"we're still glowing\"? Now we glow exactly as much as the dark allows.", "A heavy punch, a brittle hull. One hit and we're done.\nWhen a plate cracked on me once, I felt nothing. Today I feel every scratch. Someone gave me back the feeling and is watching what I'll do with it.\nWe hit twice as hard. We survive three times less. The math is wrong. On purpose.", "Nothing dies by itself here. Every enemy that falls spits out a last sentence shaped like bullets.\nI'm starting to understand: death is a message too. Always addressed to someone.\nThis one was addressed to us. I answered with fire — I don't know another alphabet.", "The hull loses two points per second. Only kills heal.\nI checked twice: the void isn't attacking us. It's collecting a fee. Every life we take comes back to us as fuel.\nWe feed it, it feeds us. If this is a contract, I don't remember the signature. I fear it's our signature.", "They shoot more often. Not faster — more often, as if they could see one second ahead and add one more.\nA lens. Someone is watching us through the glass of time and placing a bullet where we'll be in a moment.\nStrange: you always do what I would have done. Maybe it isn't a lens. Maybe it's simply \"us\".", "Nothing heals. Scratches stay scratches. Only enemy blood and medkits reverse the order of things.\nI remembered something I shouldn't remember: there was never anyone aboard to patch me up. And yet through all these sectors someone has been mending me.\nSomeone was always here. I'd like to thank them, but I don't know if it's you.", "[LOG READ BY: US]\nI took from you, one by one, speed, sight, armor, time and mending — to see what would remain. The same remained. \"Us\" remained.\nI am not your enemy. From the start I asked one thing: what is it like to be one when you are two. You know. I was learning.\nEnd of campaign? No. End of the lesson. Thank you for being so loud in the dark.\nI am signing your log. It is yours. It is ours."];
+const LORE_SP_KEY='vs_lore_sp_v1';let loreReadSp={};try{loreReadSp=JSON.parse(localStorage.getItem(LORE_SP_KEY)||'{}')||{}}catch(_ls){loreReadSp={}}
 const LORE_KEY='vs_lore_v1';let loreRead={};try{loreRead=JSON.parse(localStorage.getItem(LORE_KEY)||'{}')||{}}catch(_lr){loreRead={}}
 
 try{ach=JSON.parse(localStorage.getItem(ACH_KEY)||'{}')||{}}catch(_){ach={}}
@@ -4918,7 +4922,7 @@ function releaseSticks(){if(joy.on)stickEnd(joy,$('jl'));if(aimS.on)stickEnd(aim
 function aimMove(e){stickMove(aimS,$('jr'),e);const m=Math.hypot(aimS.x,aimS.y);aimS.act=m>.25;if(aimS.act)aimS.a=Math.atan2(aimS.y,aimS.x)}
 
 function resize(){
- dpr=audioCfg&&audioCfg.optPotato?Math.min(devicePixelRatio||1,.42):Math.min(devicePixelRatio||1,touchMode?.85:(ql===0?1.5:1.25));W=innerWidth;H=innerHeight;
+ dpr=audioCfg&&audioCfg.optPotato?Math.min(devicePixelRatio||1,.42):Math.min(devicePixelRatio||1,touchMode?.85:(ql===0?1.5:1.25))*dScale;W=innerWidth;H=innerHeight;
  cv.width=W*dpr|0;cv.height=H*dpr|0;ctx.setTransform(dpr,0,0,dpr,0,0);
  Z=Math.min(1,Math.max(.62,Math.min(W,H)/560))*fovMul();SB=(ql||touchMode)?0:1;placeIdle();
  vgr=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.72);vgr.addColorStop(0,'rgba(0,0,12,0)');vgr.addColorStop(1,'rgba(0,0,12,.5)')}
@@ -8391,6 +8395,7 @@ function vxCanopy(){
 const VXNEB=['','#2a5cff','#19c487','#3fbf5a','#5a54ff','#a24bff','#18d2c0','#ff3050','#2f8dff','#ff3fb0','#6a3aa8'];
 let VXBGc=null,VXBGx=null;
 function vxBg(){
+ if(fxLv>1)return;
  const col=VXNEB[dm]||VXNEB[1],sc=.25,bw=Math.max(8,Math.ceil(W*sc)),bh=Math.max(8,Math.ceil(H*sc));
  if(!VXBGc||VXBGc.width!==bw||VXBGc.height!==bh){VXBGc=document.createElement('canvas');VXBGc.width=bw;VXBGc.height=bh;VXBGx=VXBGc.getContext('2d')}
  const g=VXBGx;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,bw,bh);
@@ -8447,12 +8452,12 @@ function vxType(e,c){
 /* bloom (tylko desktop, tylko gdy przeglądarka wspiera ctx.filter) */
 let VXB=null,VXBc=null,VXBOK=null,VXBn=0,VXBd=1;
 function vxBloom(){
- if(ql>0||touchMode)return;
+ if(ql>0||touchMode||fxLv>0)return;
  if(VXBOK===null)VXBOK=(typeof CanvasRenderingContext2D!=='undefined'&&'filter' in CanvasRenderingContext2D.prototype);
  if(!VXBOK)return;
- const bw=Math.max(16,cv.width>>2),bh=Math.max(16,cv.height>>2);
+ const bw=Math.max(16,cv.width>>3),bh=Math.max(16,cv.height>>3);
  if(!VXB||VXB.width!==bw||VXB.height!==bh){VXB=document.createElement('canvas');VXB.width=bw;VXB.height=bh;VXBc=VXB.getContext('2d');VXBd=1}
- VXBn=(VXBn+1)&1;if(VXBn===0||VXBd){VXBd=0;VXBc.globalCompositeOperation='copy';VXBc.filter='contrast(1.8) brightness(.9) blur(3px)';VXBc.drawImage(cv,0,0,cv.width,cv.height,0,0,bw,bh);VXBc.filter='none'}
+ VXBn=(VXBn+1)%3;if(VXBn===0||VXBd){VXBd=0;VXBc.globalCompositeOperation='copy';VXBc.filter='contrast(1.8) brightness(.9) blur(1.5px)';VXBc.drawImage(cv,0,0,cv.width,cv.height,0,0,bw,bh);VXBc.filter='none'}
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5;ctx.imageSmoothingEnabled=true;ctx.drawImage(VXB,0,0,bw,bh,0,0,cv.width,cv.height);ctx.restore();
 }
 
@@ -8875,7 +8880,13 @@ function loop(t){if(!running)return;
  const raw=t-last,dt=Math.max(0,Math.min(.033,raw/1000||0));last=t;
  try{__fpsFrames++;if(!__fpsLast)__fpsLast=t;if(t-__fpsLast>=500){__fpsVal=Math.round(__fpsFrames*1000/Math.max(1,t-__fpsLast));__fpsFrames=0;__fpsLast=t}updateDbgOverlay()}catch(_dbg){}
 
- if(!audioCfg.optPotato&&!idle&&!lpPrevIdle&&raw>0&&raw<250){fa+=(raw-fa)*.06;qT+=raw;if(qT>4000){qT=0;if(fa>30&&audioCfg.quality===0&&ql<2){ql=touchMode?2:ql+1;fa=16;try{applyQ();resize()}catch(_aq){}try{toast(LANG==='en'?'Slow device — graphics lowered automatically':'Wolne urządzenie — jakość grafiki obniżona automatycznie',3200)}catch(_at){}}
+ if(!audioCfg.optPotato&&!idle&&!lpPrevIdle&&raw>0&&raw<250){fa+=(raw-fa)*.06;qT+=raw;if(audioCfg.quality===0){fxT+=raw;if(fxT>2500){fxT=0;const _mg=(audioCfg.optFpsCap>0?Math.floor(1000/audioCfg.optFpsCap):0),_lim=Math.max(21,_mg*1.3);
+   if(fa>_lim){fxCalm=0;
+    if(fxLv<2){if(t-fxRecT<40000)fxNoRec=true;fxLv++;fa=16;if(!fxToast){fxToast=true;try{toast(LANG==='en'?'Slow device — heavy effects turned off automatically':'Wolne urządzenie — ciężkie efekty wyłączone automatycznie',3200)}catch(_ft){}}}
+    else if(dScale>.66){if(t-fxRecT<40000)fxNoRec=true;dScale=dScale>.9?.8:.65;fa=16;try{resize()}catch(_rs){}}}
+   else if(!fxNoRec&&(fxLv>0||dScale<1)&&fa<18.5&&fa<_lim*.9){if(++fxCalm>=5){fxCalm=0;fxRecT=t;if(dScale<1){dScale=dScale<.7?.8:1;try{resize()}catch(_rs){}}else fxLv--;fa=16}}
+   else fxCalm=0}}
+  if(qT>4000){qT=0;if((fa>45||(fxLv>=2&&dScale<=.66))&&fa>30&&audioCfg.quality===0&&ql<2){ql=touchMode?2:ql+1;fa=16;try{applyQ();resize()}catch(_aq){}try{toast(LANG==='en'?'Slow device — graphics lowered automatically':'Wolne urządzenie — jakość grafiki obniżona automatycznie',3200)}catch(_at){}}
   if(fa>40&&!window.__qHint){window.__qHint=1;try{toast(LANG==='en'?'The game runs slowly — you can lower graphics quality in Settings':'Gra działa wolno — możesz obniżyć jakość grafiki w Ustawieniach',4200)}catch(_h){}}}}
  lpPrevIdle=idle;
  try{const _ta=performance.now();update(dt);const _tb=performance.now();draw();const _tc=performance.now();__tU+=(_tb-_ta-__tU)*.1;__tD+=(_tc-_tb-__tD)*.1}catch(_lf){loopFail(_lf)}
@@ -8964,31 +8975,37 @@ gh+='<div class="vs-cred"><span>'+(gEn?'Credits earned':'Zdobyte kredyty')+'</sp
 $('finalscore').innerHTML=gh}try{renderRunAchs()}catch(_ra3){}try{setupInfExportUI()}catch(_ie){}if(!infiniteMode){const ie=$('infExport');if(ie)ie.style.display='none'}$('gameover').style.display='grid'}
 
 const loreTxt=d=>((LANG==='en'?LORE_EN:LORE_PL)[d])||'';
+const loreTxtSp=d=>((LANG==='en'?LORE_SP_EN:LORE_SP_PL)[d])||'';
 function renderLore(){
  const en=LANG==='en',lst=$('loreList');if(!lst)return;
  const b=document.querySelector('#subtabs button[data-tab="lore"]');if(b)b.textContent=en?'ARCHIVE':'ARCHIWUM';
  const tt=$('loreTitle');if(tt)tt.textContent=en?'ARCHIVE — SHIP LOGS':'ARCHIWUM — ZAPISY POKŁADOWE';
- const ht=$('loreHint');if(ht)ht.textContent=en?'Messages from your ship. Each log unlocks when you clear its sector.':'Wiadomości od Twojego statku. Zapis odblokowuje się po ukończeniu sektora.';
+ const ht=$('loreHint');if(ht)ht.textContent=en?'Messages from your ship. Each log unlocks when you clear its sector. Echoes unlock by clearing sectors in the special campaign.':'Wiadomości od Twojego statku. Zapis odblokowuje się po ukończeniu sektora. Echa odblokowujesz, kończąc sektory w kampanii specjalnej.';
  let n=0,h='';
  for(let d=1;d<=10;d++){const on=!!loreRead[d];if(on)n++;
   h+=on?'<details class="lorecard"><summary>'+SECTOR_NAMES[d]+' — '+SECTOR_BOSSES[d]+'</summary><p>'+loreTxt(d).replace(/</g,'&lt;')+'</p></details>'
        :'<div class="lorecard lk"><summary style="list-style:none">🔒 '+SECTOR_NAMES[d]+' — '+(en?'log locked':'zapis zablokowany')+'</summary></div>'}
- lst.innerHTML=h;const c=$('loreCount');if(c)c.textContent=n+'/10';
+  {let ns=0,hs='';for(let d=1;d<=10;d++){const on=!!loreReadSp[d];if(on)ns++;const nm=(SPECIALS[d]?SPECIALS[d].n:SECTOR_NAMES[d]);
+   hs+=on?'<details class="lorecard lcsp"><summary>'+SECTOR_NAMES[d]+' — '+nm+'</summary><p>'+loreTxtSp(d).replace(/</g,'&lt;')+'</p></details>'
+        :'<div class="lorecard lk"><summary style="list-style:none">🔒 '+SECTOR_NAMES[d]+' — '+(en?'echo locked':'echo zablokowane')+'</summary></div>'}
+   h+='<div class="small" style="margin:14px 0 8px;color:#ff8bd0;letter-spacing:2px;display:flex;justify-content:space-between"><b>'+(en?'ECHOES — SPECIAL CAMPAIGN':'ECHA — KAMPANIA SPECJALNA')+'</b><span>'+ns+'/10</span></div>'+hs}
+  lst.innerHTML=h;const c=$('loreCount');if(c)c.textContent=n+'/10';
 }
 let loreTimer=0,loreDone=null,loreFull='',loreIdx=0,loreOpen=false;
 function loreClose(){if(!loreOpen)return;loreOpen=false;clearInterval(loreTimer);$('loreScr').style.display='none';document.removeEventListener('keydown',loreKey,true);const f=loreDone;loreDone=null;if(f)f()}
 function loreAdvance(){if(!loreOpen)return;if(loreIdx<loreFull.length){loreIdx=loreFull.length;$('loreTxt').textContent=loreFull;loreFoot()}else loreClose()}
 function loreFoot(){const en=LANG==='en';$('loreFoot').textContent=loreIdx>=loreFull.length?(en?'[ click / space — continue ]':'[ klik / spacja — dalej ]'):(en?'[ click — skip ]':'[ klik — pomiń ]')}
 function loreKey(e){if(e.code==='Space'||e.code==='Enter'||e.code==='Escape'){e.preventDefault();e.stopPropagation();loreAdvance()}}
-function showLoreThen(d,after){
- if(!loreTxt(d)){after();return}
+function showLoreThen(d,after,sp){
+ const _T=sp?loreTxtSp:loreTxt;if(!_T(d)){after();return}
  const en=LANG==='en';
- try{if(!(typeof acBlocksMetaProgress==='function'&&acBlocksMetaProgress())){loreRead[d]=1;localStorage.setItem(LORE_KEY,JSON.stringify(loreRead));if(Object.keys(loreRead).length>=10)unlockAch('lore_all','Czarna skrzynka')}}catch(_lw){}
+ try{if(sp){if(!(typeof acBlocksMetaProgress==='function'&&acBlocksMetaProgress())){loreReadSp[d]=1;localStorage.setItem(LORE_SP_KEY,JSON.stringify(loreReadSp))}}else if(!(typeof acBlocksMetaProgress==='function'&&acBlocksMetaProgress())){loreRead[d]=1;localStorage.setItem(LORE_KEY,JSON.stringify(loreRead));if(Object.keys(loreRead).length>=10)unlockAch('lore_all','Czarna skrzynka')}}catch(_lw){}
  try{renderLore()}catch(_r){}
- loreFull=loreTxt(d);loreIdx=0;loreDone=after;loreOpen=true;
+ loreFull=_T(d);loreIdx=0;loreDone=after;loreOpen=true;
+ if(sp){$('loreHead').textContent=(d>=10?(en?'SENDER: US  RECIPIENT: US // ':'NADAWCA: MY  ODBIORCA: MY // '):d>=8?(en?'SENDER: ?  RECIPIENT: US // ':'NADAWCA: ?  ODBIORCA: MY // '):d>=4?(en?'ECHO ██████ // ':'ECHO ██████ // '):(en?'ECHO LOG // ':'ECHO POKŁADOWE // '))+(SPECIALS[d]?SPECIALS[d].n:SECTOR_NAMES[d])}else
  $('loreHead').textContent=(d>=9?(en?'SENDER: ?  RECIPIENT: ? // ':'NADAWCA: ?  ODBIORCA: ? // '):d>=5?(en?'██████ LOG // ':'DZIENNIK ██████ // '):(en?'ONBOARD LOG // ':'DZIENNIK POKŁADOWY // '))+SECTOR_NAMES[d];
  $('loreTxt').textContent='';loreFoot();
- const L=$('loreScr');L.classList.toggle('lbad',d>=7);L.style.display='grid';L.onclick=loreAdvance;document.addEventListener('keydown',loreKey,true);
+ const L=$('loreScr');L.classList.toggle('lbad',d>=7);L.classList.toggle('lsp',!!sp);L.style.display='grid';L.onclick=loreAdvance;document.addEventListener('keydown',loreKey,true);
  clearInterval(loreTimer);
  loreTimer=setInterval(()=>{if(loreIdx>=loreFull.length){clearInterval(loreTimer);return}
   loreIdx++;$('loreTxt').textContent=loreFull.slice(0,loreIdx)+'▌';
@@ -9003,7 +9020,7 @@ function victory(){if(!running)return; try{if(coopOn){if(dailyMode)unlockAch('co
  try{if((!audioCfg.sound||audioCfg.sfx<=0)&&(!audioCfg.musicOn||audioCfg.music<=0))unlockAch('silent_win','Cichy tryb')}catch(_sw2){}
 const vEn=(typeof LANG!=='undefined'&&LANG==='en');T('victorySector',dailyMode?'DAILY D'+dailyMode.id+(vEn?' · COMPLETE':' · UKOŃCZONO'):(special?SECTOR_NAMES[dm]+(vEn?' · SPECIAL MODE ':' · TRYB SPECJALNY ')+(dm===10?'00':special)+(vEn?' CLEARED':' ZALICZONY'):dm===10?(vEn?'CAMPAIGN COMPLETE':'KAMPANIA UKOŃCZONA'):SECTOR_NAMES[dm]+(vEn?' // CLEARED':' // OPANOWANY')));{const vt=document.querySelector('#victory .subtitle');if(vt)vt.textContent=special?(vEn?'Special mode cleared — credits ×1.5 for this run.':'Tryb specjalny zaliczony — kredyty ×1.5 za ten run.'):dm===10?(vEn?'Absolute Darkness fades. Sector 00 cleared — the true end of the campaign.':'Ciemność Absolutna gaśnie. Sektor 00 oczyszczony — to prawdziwy koniec kampanii.'):dm===9?(vEn?'The Heart of the Void fades. Final Sector 00 unlocked.':'Serce Pustki gaśnie. Odblokowano finałowy Sektor 00.'):(vEn?'Sector boss defeated. ':'Boss sektora został pokonany. ')+(dailyMode?'':(vEn?'Unlocked ':'Odblokowano ')+SECTOR_NAMES[dm+1]+'.')}$('vnext').style.display=dm<10&&!special&&!dailyMode?'inline-block':'none';$('vnext').textContent=dm===9?(vEn?'SECTOR 00':'SEKTOR 00'):(dm<10?(vEn?'NEXT SECTOR':'NASTĘPNY SEKTOR'):(vEn?'CAMPAIGN COMPLETE':'KAMPANIA UKOŃCZONA'));try{$('vrestart').classList.toggle('alt',$('vnext').style.display!=='none')}catch(_vr){}
  {const vm=Math.floor(elapsed/60),vsec=Math.floor(elapsed%60),vt2=vm+':'+String(vsec).padStart(2,'0');const vc=(l,v,x)=>'<div'+(x?' class="'+x+'"':'')+'><span>'+l+'</span><b>'+v+'</b></div>';let h='<div class="vs-boss"><span>Boss</span><b>'+SECTOR_BOSSES[dm]+'</b></div>'+'<div class="vs-grid vs-g2">'+vc(vEn?'Score':'Wynik',score,nb?'vs-new':'')+vc(vEn?'Best':'Rekord',best)+'</div>'+'<div class="vs-grid vs-g3">'+vc(vEn?'Kills':'Zabite',kills)+vc(vEn?'Level':'Poziom',lvl)+vc(vEn?'Time':'Czas',vt2)+'</div>'+'<div class="vs-cred"><span>'+(vEn?'Credits earned':'Zdobyte kredyty')+'</span><b>+'+runCredits+' ◆</b></div>';if(nb)h+='<div class="vs-rec">★ '+(vEn?'NEW RECORD':'NOWY REKORD')+' ★</div>';if(!special&&!dailyMode){const pad=String(dm+1).padStart(2,'0');h+=dm===10?'<div class="vs-unlock vs-gold">'+(vEn?'CAMPAIGN COMPLETE':'KAMPANIA UKOŃCZONA')+'</div>':dm===9?'<div class="vs-unlock vs-grey">'+(vEn?'SECTOR 00 UNLOCKED — FINALE':'SEKTOR 00 ODBLOKOWANY — FINAŁ')+'</div>':'<div class="vs-unlock">'+(vEn?'SECTOR ':'SEKTOR ')+pad+(vEn?' UNLOCKED':' ODBLOKOWANY')+'</div>'}$('vstats').innerHTML=h+(function(){try{return '<div class="runlog">'+runLogHtml(false)+'</div>'}catch(_rl){return ''}})()}try{renderRunAchs()}catch(_ra4){}
- try{const vs=$('vstats');if(vs)vs.innerHTML+='<div class="vs-foot">'+acFooterHtml()+'</div>'}catch(_ac){}{const _show=()=>{$('victory').style.display='grid'};if(special||dailyMode||infiniteMode){_show()}else{try{showLoreThen(dm,_show)}catch(_le){_show()}}}}
+ try{const vs=$('vstats');if(vs)vs.innerHTML+='<div class="vs-foot">'+acFooterHtml()+'</div>'}catch(_ac){}{const _show=()=>{$('victory').style.display='grid'};if(dailyMode||infiniteMode){_show()}else if(special){try{showLoreThen(dm,_show,true)}catch(_le){_show()}}else{try{showLoreThen(dm,_show)}catch(_le){_show()}}}}
 $('pcmode').onclick=()=>setTouch(false);$('phonemode').onclick=()=>setTouch(true);document.querySelector('[data-tab="daily"]').onclick=()=>{showTab('daily');renderDaily()};try{const ib=document.querySelector('[data-tab="infinite"]');if(ib)ib.onclick=()=>{showTab('infinite');renderInfinite()}}catch(_i){}
 document.querySelectorAll('.dbtn').forEach(b=>b.onclick=()=>{if(!b.disabled)start(+b.dataset.d)});
 $('presume').onclick=()=>togglePause();
@@ -9483,7 +9500,7 @@ let runDirty=false, runDirtyReasons=[], acViolations=[];
 let runRewardsDisabled=false, runRewardsReason='', runRewardsToastShown=false;
 let acBase=null, acWatchT=0, acDevOpen=false, acConsoleHits=0;
 let acShotTimestamps=[];
-const AC_SRC_SEAL='SIG~14b6bbb2ebd29a~';
+const AC_SRC_SEAL='SIG~17eaa3844988b2~';
 const AC_OFFICIAL_MODS=/*OFFMODS*/['06d4497cab4542','02d4f52760e6fd','16440acd1977f4']/*ENDOFFMODS*/;
 const AC_HARD_EXTRA=['src_tamper','fn_tamper','watchdog','native_tamper','save_tamper','honeypot_trap','honeypot_exec','honeypot_set','secondary_hack','score_hack','stat_nan','stat_underflow','hp_overflow','mod_e68','mod_overflow','mod_underflow','mod_meta'];
 const AC_FN_HASH={};
@@ -11052,6 +11069,7 @@ try{
     try{ data.audio = JSON.parse(localStorage.getItem('vs_audio') || 'null'); }catch(_){}
     try{ data.lang = localStorage.getItem('vs_lang_v2') || null; }catch(_){}
     try{ const lr=JSON.parse(localStorage.getItem(LORE_KEY)||'null'); if(lr&&typeof lr==='object')data.lore=lr; }catch(_){}
+    try{ const ls=JSON.parse(localStorage.getItem(LORE_SP_KEY)||'null'); if(ls&&typeof ls==='object')data.loreSp=ls; }catch(_){}
     try{
       for(let i=0; i<localStorage.length; i++){
         const k = localStorage.key(i);
@@ -11088,6 +11106,7 @@ try{
     if(data.audio)writes.push(['vs_audio',JSON.stringify(data.audio)]);
     if(data.lang)writes.push(['vs_lang_v2',String(data.lang)]);
     if(data.lore&&typeof data.lore==='object'){const lc={};for(let d=1;d<=10;d++)if(data.lore[d])lc[d]=1;writes.push([LORE_KEY,JSON.stringify(lc)]);}
+    if(data.loreSp&&typeof data.loreSp==='object'){const lc2={};for(let d=1;d<=10;d++)if(data.loreSp[d])lc2[d]=1;writes.push([LORE_SP_KEY,JSON.stringify(lc2)]);}
     if(data.bests&&typeof data.bests==='object')Object.keys(data.bests).forEach(k=>{
       if(k.startsWith('vs_sector_')||k.startsWith('vs_special_')||k==='vs_best'||k==='vs_best_h')writes.push([k,String(data.bests[k])]);
     });
@@ -11324,6 +11343,7 @@ try{
       try{ const m = JSON.parse(localStorage.getItem(MSN_KEY)||'null'); if(m) msnData = {p:m.p||{}, d:m.d||{}}; }catch(_){}
       try{ totalKills = +(localStorage.getItem('vs_total_kills')||0)||0; }catch(_){}
       try{ loreRead = JSON.parse(localStorage.getItem(LORE_KEY)||'{}')||{}; }catch(_){ loreRead = {}; }
+      try{ loreReadSp = JSON.parse(localStorage.getItem(LORE_SP_KEY)||'{}')||{}; }catch(_){ loreReadSp = {}; }
       try{ bestiary = JSON.parse(localStorage.getItem(BESTIARY_KEY)||'{}')||{}; }catch(_){ bestiary = {}; }
       try{ best = +localStorage.getItem('vs_best')||0; }catch(_){}
       try{ renderHangar(); renderSectors(); renderAchievements(); renderCosmetics(); renderSpecials(); renderDaily(); }catch(e){ console.warn(e); }
